@@ -1,0 +1,21 @@
+{
+  "name": "scout-online",
+  "version": "1.0.0",
+  "description": "Play the card game Scout online with friends and bots",
+  "main": "server.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/sim.js && node test/reconnect.js"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "ws": "^8.23.4"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "private": true
+}

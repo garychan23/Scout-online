@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1b1f3b">
+<title>Scout Online</title>
+<style>
+  :root{--bg:#1b1f3b;--bg2:#262b52;--felt:#2f3566;--ink:#f4ecdf;--muted:#a9acc9;--card:#fbf5e9;--cardEdge:#e2d6bf;--accent:#ffb02e;--good:#5fd39a;--bad:#ff6b6b}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+  .wrap{width:100%;max-width:560px;display:flex;flex-direction:column;min-height:100vh}
+  header{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 6px;gap:6px}
+  .brand{font-weight:900;letter-spacing:.18em;font-size:20px;color:var(--accent);min-width:0}
+  .brand small{display:block;font-size:9px;letter-spacing:.1em;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hbtns{display:flex;gap:4px;flex-shrink:0}
+  .iconbtn{background:var(--bg2);border:0;color:var(--ink);border-radius:9px;padding:6px 8px;font-size:12px;cursor:pointer;position:relative}
+  .iconbtn .dot{position:absolute;top:2px;right:2px;width:7px;height:7px;border-radius:50%;background:var(--bad)}
+  .panel{background:var(--bg2);border-radius:18px;padding:16px;margin:8px 0}
+  h1{font-size:30px;letter-spacing:.2em;color:var(--accent);margin:24px 0 4px;text-align:center}
+  h2{margin:0 0 8px;font-size:19px}
+  p{color:var(--muted);font-size:14px;line-height:1.45;margin:6px 0}
+  label.k{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px}
+  input.txt{width:100%;background:var(--bg);color:var(--ink);border:1px solid #ffffff22;border-radius:10px;padding:11px;font-size:16px}
+  input.code{text-transform:uppercase;letter-spacing:.3em;font-weight:800;text-align:center}
+  .btn{border:0;border-radius:12px;padding:10px 6px;font-size:15px;font-weight:800;color:#1b1f3b;background:var(--accent);cursor:pointer}
+  .btn.alt{background:var(--bg);color:var(--ink)}
+  .btn:disabled{opacity:.35;cursor:default}
+  .row{display:flex;gap:8px;margin-top:10px}.row>*{flex:1}
+  .seg{display:flex;background:var(--bg);border-radius:12px;padding:4px}
+  .seg button{flex:1;border:0;background:none;color:var(--ink);padding:9px 4px;border-radius:9px;font-weight:700;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#1b1f3b}
+  .seg button:disabled{opacity:.5}
+  .err{color:var(--bad);font-size:14px;margin-top:8px;min-height:18px}
+  .stat{font-size:12px;color:var(--muted)}
+  .codebig{font-size:34px;font-weight:900;letter-spacing:.3em;color:var(--accent);text-align:center}
+  .seat{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:9px 10px;margin:6px 0;font-size:15px}
+  .seat .nm{font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .seat .x{background:none;border:0;color:var(--muted);font-size:18px;cursor:pointer}
+  .tag{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:#555a85;color:#dde}
+  .tag.host{background:var(--accent);color:#1b1f3b}.tag.you{background:var(--good);color:#11331f}
+  .live{width:8px;height:8px;border-radius:50%;background:var(--good);flex-shrink:0}.live.off{background:#666}
+  /* table */
+  .scorebar{display:flex;align-items:center;justify-content:space-between;background:var(--bg2);border-radius:14px;padding:7px 12px;font-size:13px}
+  .scorebar .num{font-size:20px;font-weight:800}
+  .opps{display:flex;flex-direction:column;gap:4px;margin:6px 0 0}
+  .orow{display:flex;align-items:center;gap:7px;background:var(--bg2);border-radius:11px;padding:5px 8px;font-size:12px;border:2px solid transparent}
+  .orow.turn{border-color:var(--accent)}
+  .orow .nm{font-weight:800;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .orow .bk{display:flex}.back{width:11px;height:18px;margin-right:-5px;border-radius:3px;border:1px solid #ffd58a;background:repeating-linear-gradient(45deg,#c0392b 0 4px,#e05a47 4px 8px)}
+  .orow .st{color:var(--muted);margin-left:auto;text-align:right;white-space:nowrap}
+  .badge{display:inline-block;background:var(--accent);color:#1b1f3b;border-radius:6px;padding:0 5px;font-weight:800;font-size:10px}.badge.off{background:#555a85;color:#ccd}
+  .table{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,var(--felt),var(--bg) 75%);border-radius:22px;margin:8px 0;min-height:150px;position:relative;padding:8px 4px 30px}
+  .table.hide{display:none}
+  .tlabel{font-size:12px;color:var(--muted);margin-bottom:8px;text-align:center}
+  .activeRow{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:86px;align-items:center}
+  .msg{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-size:13px;padding:0 10px}
+  .card{position:relative;background:var(--card);border:2px solid var(--cardEdge);border-radius:9px;color:#222;display:flex;flex-direction:column;align-items:center;justify-content:space-between;box-shadow:0 2px 4px #0005;transition:transform .12s;flex:0 0 auto;user-select:none}
+  .card .top{font-weight:900;line-height:1}.card .bot{font-weight:800;transform:rotate(180deg);opacity:.55;line-height:1}
+  .card.big{width:52px;height:80px;padding:5px 0;cursor:pointer}.card.big .top{font-size:28px}.card.big .bot{font-size:14px}
+  .card.sel{transform:translateY(-14px);border-color:var(--accent);box-shadow:0 0 0 3px var(--accent),0 6px 10px #0007}
+  .card.newc{border-color:var(--good);box-shadow:0 0 0 3px var(--good);transform:translateY(-12px)}
+  .card.dim{opacity:.35}.card.tappable{box-shadow:0 0 0 2px #ffb02e88,0 2px 4px #0005}
+  .hand{display:flex;justify-content:center;align-items:flex-end;padding:18px 0 6px;min-height:112px;flex-shrink:0}
+  .hand.placing{flex-wrap:wrap;row-gap:16px;align-items:center}
+  .hcard{padding:5px 0;cursor:pointer}
+  .gapm{flex:0 0 auto;align-self:center;color:var(--accent);font-weight:900;text-align:center;opacity:.6;cursor:pointer;padding:18px 0}
+  .pickhead{display:none;text-align:center;font-size:13px;color:var(--muted);margin-top:8px}.pickhead.show{display:block}
+  .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px 0 8px;flex-shrink:0}
+  .controls.four{grid-template-columns:repeat(4,1fr)}
+  .controls .btn{font-size:13px;padding:9px 2px}
+  .tray{display:none;background:var(--bg2);border-radius:14px;padding:8px;margin:4px 0 8px}.tray.show{display:block}
+  .trow{display:flex;gap:8px;align-items:center;margin:5px 0}
+  .tgroup{flex:1;display:flex;flex-direction:column;gap:3px}.glbl{font-size:11px;color:var(--muted);text-align:center;letter-spacing:.05em}.gbtns{display:flex;gap:5px}
+  .facebtn{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:11px;padding:5px 3px;background:var(--bg);color:var(--muted);font-size:11px;font-weight:700;cursor:pointer}
+  .facebtn.on{background:#ffb02e33;outline:3px solid var(--accent);color:var(--ink)}
+  .facebtn .card{width:38px;height:58px;padding:3px 0}.facebtn .card .top{font-size:22px}.facebtn .card .bot{font-size:11px}
+  .tbtn{flex:1;border:0;border-radius:10px;padding:8px 4px;font-size:13px;font-weight:800;background:var(--bg);color:var(--ink);cursor:pointer}
+  .tbtn.go{background:var(--good);color:#11331f}.tbtn:disabled{opacity:.3}
+  .mini{display:inline-flex;gap:2px;flex-wrap:wrap}
+  .mini .card{width:22px;height:34px;border-radius:5px;border-width:1px;padding:2px 0}.mini .card .top{font-size:13px}.mini .card .bot{font-size:8px}
+  .opt{background:var(--bg);border-radius:12px;padding:10px;margin:8px 0;display:flex;flex-direction:column;gap:6px}
+  .modal{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;z-index:10;padding:16px}
+  .modal.show{display:flex}
+  .mpanel{background:var(--bg2);border-radius:18px;padding:16px;max-width:460px;width:100%;max-height:88vh;overflow:auto}
+  table.sc{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+  table.sc td,table.sc th{padding:5px 4px;text-align:right;border-bottom:1px solid #ffffff15}
+  table.sc td:first-child,table.sc th:first-child{text-align:left}
+  table.sc tr.me td{color:var(--accent);font-weight:800}
+  .logrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 0;border-bottom:1px solid #ffffff12;font-size:13px}
+  .logrow .who{font-weight:800;min-width:50px}.logrow .what{color:var(--muted)}
+  .pick{background:var(--bg);border-radius:12px;padding:10px;margin:8px 0}.pick.top1{outline:2px solid var(--good)}
+  .pick .bar{height:5px;border-radius:3px;background:var(--accent);margin-top:6px}
+  .chatbox{max-height:240px;overflow:auto;background:var(--bg);border-radius:10px;padding:8px;font-size:14px}
+  .chatbox div{margin:3px 0}.chatbox b{color:var(--accent)}
+  .v1{color:#c0392b}.v2{color:#d35400}.v3{color:#b7950b}.v4{color:#27ae60}.v5{color:#16a085}.v6{color:#2980b9}.v7{color:#2c3e94}.v8{color:#8e44ad}.v9{color:#c2185b}.v10{color:#4e342e}
+  .hidden{display:none !important}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;z-index:20;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- HOME -->
+  <section id="home">
+    <h1>SCOUT</h1>
+    <p style="text-align:center">Play Scout online with friends. Empty seats can be filled with bots.</p>
+    <div class="panel">
+      <label class="k">Your name</label>
+      <input class="txt" id="name" maxlength="16" placeholder="Your name" autocomplete="nickname">
+    </div>
+    <div class="panel">
+      <h2>Start a new game</h2>
+      <label class="k">Players at the table (bots fill empty seats)</label>
+      <div class="seg" id="cSeats"></div>
+      <label class="k">Length</label>
+      <div class="seg" id="cLen"><button data-f="0" class="on">Full game</button><button data-f="1">Free play · 1 round</button></div>
+      <div class="row"><button class="btn" id="btnCreate">Create game</button></div>
+    </div>
+    <div class="panel">
+      <h2>Join a game</h2>
+      <input class="txt code" id="code" maxlength="4" placeholder="CODE" autocomplete="off">
+      <div class="row"><button class="btn" id="btnJoin">Join</button></div>
+      <div class="err" id="homeErr"></div>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="lobby" class="hidden">
+    <header><div class="brand">SCOUT<small>GAME LOBBY</small></div><div class="hbtns"><button class="iconbtn" id="lbLeave">Leave</button></div></header>
+    <div class="panel">
+      <p style="text-align:center;margin:0">Game code</p>
+      <div class="codebig" id="lbCode">----</div>
+      <div class="row"><button class="btn alt" id="lbCopy">Copy invite link</button></div>
+    </div>
+    <div class="panel">
+      <h2>Players</h2>
+      <div id="lbSeats"></div>
+      <div id="lbHost">
+        <label class="k">Table size</label><div class="seg" id="lbSize"></div>
+        <label class="k">Length</label><div class="seg" id="lbLen"><button data-f="0">Full game</button><button data-f="1">Free play · 1 round</button></div>
+        <label class="k">Bot strength</label><div class="seg" id="lbLevel"><button data-l="easy">Easy</button><button data-l="normal">Normal</button><button data-l="hard">Hard</button></div>
+        <label class="k">Suggestions</label><div class="seg" id="lbHints"><button data-h="1">Allowed</button><button data-h="0">Off</button></div>
+        <div class="row"><button class="btn alt" id="lbBot">+ Add bot</button><button class="btn" id="lbStart">Start game</button></div>
+        <p class="stat" id="lbNote"></p>
+      </div>
+      <p id="lbWait" class="hidden">Waiting for the host to start the game…</p>
+    </div>
+    <div class="panel"><h2>Chat</h2><div class="chatbox" id="lbChat"></div>
+      <div class="row"><input class="txt" id="lbMsg" maxlength="200" placeholder="Say something"><button class="btn" id="lbSend" style="flex:0 0 70px">Send</button></div></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden" style="display:flex;flex-direction:column;flex:1">
+    <header><div class="brand">SCOUT<small id="gSub"></small></div>
+      <div class="hbtns"><button class="iconbtn" id="gLog">Played</button><button class="iconbtn" id="gChat">Chat</button><button class="iconbtn" id="gRules">Rules</button><button class="iconbtn" id="gMenu">⋯</button></div></header>
+    <div class="scorebar"><div><b>You</b> <span class="num" id="gYou">0</span><div class="stat" id="gYouInfo"></div></div>
+      <div class="stat" id="gRound" style="text-align:center"></div>
+      <div style="text-align:right"><span class="stat">Leader</span><div id="gLead" style="font-weight:800"></div></div></div>
+    <div class="opps" id="gOpps"></div>
+    <div class="table" id="gTable"><div class="tlabel" id="gActLbl"></div><div class="activeRow" id="gActive"></div><div class="msg" id="gMsg"></div></div>
+    <div class="pickhead" id="gPickHead">Tap a ▾ gap (or use Move) to choose where the green card goes</div>
+    <div class="hand" id="gHand"></div>
+    <div class="tray" id="gTray"></div>
+    <div class="controls" id="gCtl">
+      <button class="btn" id="bShow" disabled>Show</button>
+      <button class="btn alt" id="bScout" disabled>Scout</button>
+      <button class="btn alt" id="bSS" disabled>Scout &amp; Show</button>
+      <button class="btn alt" id="bHint" disabled>Suggest</button>
+    </div>
+  </section>
+</div>
+<div class="modal" id="modal"><div class="mpanel" id="mpanel"></div></div>
+<div class="toast" id="toast"></div>
+<script src="/scout_core.js"></script>
+<script src="/scout_multi.js"></script>
+<script src="/client.js"></script>
+</body>
+</html>
